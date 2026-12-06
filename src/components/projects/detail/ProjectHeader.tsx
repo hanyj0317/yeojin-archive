@@ -3,9 +3,10 @@ import type { Project } from "@/types/project";
 import { AwardNotes } from "../AwardNotes";
 import { ProjectThumbnail } from "../ProjectThumbnail";
 import { ProjectLinks } from "./ProjectLinks";
+import { ProjectMetrics } from "./ProjectMetrics";
 
 /**
- * 상세 페이지 상단: 분야·기간, 제목, 소개, 수상 메모, 외부 링크 + 테이프로 붙인 대표 이미지.
+ * 상세 페이지 상단: 분야·기간, 제목, 소개, 수상 메모, 서비스 지표, 외부 링크 + 테이프로 붙인 대표 이미지.
  */
 export function ProjectHeader({ project }: { project: Project }) {
   return (
@@ -38,6 +39,8 @@ export function ProjectHeader({ project }: { project: Project }) {
           {project.title}
         </h1>
         <p className="mt-6 max-w-xl text-lead leading-relaxed text-muted">{project.description}</p>
+
+        <ProjectMetrics metrics={project.metrics} className="mt-8" />
 
         <ProjectLinks links={project.links} title={project.title} className="mt-8" />
       </div>

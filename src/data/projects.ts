@@ -265,7 +265,7 @@ export const projects: Project[] = [
     id: 'daechi2-church',
     slug: 'daechi2-church',
     title: '대치2동성당 웹페이지 리뉴얼',
-    description: '사용자 중심 디자인, 모바일 반응형, 관리자의 콘텐츠 직접 관리를 목표로 한 대치2동 성당 공식 웹사이트 리뉴얼',
+    description: '신자 약 6,800명 규모 대치2동 성당의 공식 웹사이트를 사용자 중심 디자인, 모바일 반응형, 관리자의 콘텐츠 직접 관리를 목표로 리뉴얼',
     category: 'Web',
     additionalCategories: ['Frontend'],
     thumbnail: '/images/projects/daechi2-church/thumbnail-daechi22.png',
@@ -278,6 +278,15 @@ export const projects: Project[] = [
       ],
     },
     role: ['Frontend (React)'],
+    // 출처: 성당 측 전달 (2026.12). 웹사이트 트래픽이 아니라 성당 공동체 규모
+    metrics: {
+      title: '실제 운영 중 · 서비스 대상 규모',
+      items: [
+        { value: '약 6,800명', label: '전체 신자' },
+        { value: '약 1,800명', label: '미사·모임 참석 인원' },
+        { value: '1,200–1,300명', label: '주일 미사 참석' },
+      ],
+    },
     techStack: ['React', 'React Router', 'Axios', 'Kakao Maps SDK', 'dnd-kit', 'JSZip', 'PDF.js'],
     // 출처: 사용자 설명 (리뉴얼 목표)
     features: [

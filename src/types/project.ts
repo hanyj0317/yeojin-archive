@@ -26,6 +26,17 @@ export interface Project {
     notes?: string[]
   }
   role: string[]
+  /**
+   * 서비스 규모·이용 지표. 상세 페이지 상단에 숫자로 표시한다.
+   * 전달받은 실제 수치만 적고, 성격(트래픽인지 대상 규모인지)이 드러나도록 label을 쓴다.
+   */
+  metrics?: {
+    /** 예: 운영 중인 서비스의 이용 대상 */
+    title: string
+    items: { value: string; label: string }[]
+    /** 출처 등 작은 설명 */
+    note?: string
+  }
   techStack: string[]
   /** 서비스의 주요 기능 (서비스가 무엇을 하는지) */
   features: {
