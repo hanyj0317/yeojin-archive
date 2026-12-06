@@ -4,7 +4,7 @@ import { ProjectThumbnail, type ThumbnailTone } from "./ProjectThumbnail";
 
 /**
  * 최근 프로젝트를 테이프로 붙인 인덱스 카드처럼 겹쳐 보여준다.
- * 마우스를 올리거나 키보드로 포커스하면 카드가 부채꼴로 펼쳐진다.
+ * 마우스를 올리거나 키보드로 포커스하면 카드가 부채꼴로 펼쳐진다. (동작 줄이기를 켜면 펼치지 않는다)
  * 배열의 첫 번째 프로젝트가 맨 위에 놓인다.
  */
 
@@ -12,21 +12,21 @@ import { ProjectThumbnail, type ThumbnailTone } from "./ProjectThumbnail";
 const layers: { rest: string; fanned: string; tone: ThumbnailTone; delay: string; tape: string }[] = [
   {
     rest: "rotate-[7deg] translate-x-6 -translate-y-3",
-    fanned: "group-hover:rotate-[12deg] group-hover:translate-x-14 group-hover:-translate-y-8 group-focus-within:rotate-[12deg] group-focus-within:translate-x-14 group-focus-within:-translate-y-8",
+    fanned: "motion-safe:group-hover:rotate-[12deg] motion-safe:group-hover:translate-x-14 motion-safe:group-hover:-translate-y-8 motion-safe:group-focus-within:rotate-[12deg] motion-safe:group-focus-within:translate-x-14 motion-safe:group-focus-within:-translate-y-8",
     tone: "sky",
     delay: "[animation-delay:120ms]",
     tape: "right-6 rotate-6",
   },
   {
     rest: "-rotate-[5deg] -translate-x-4 translate-y-1",
-    fanned: "group-hover:-rotate-[10deg] group-hover:-translate-x-16 group-hover:translate-y-2 group-focus-within:-rotate-[10deg] group-focus-within:-translate-x-16 group-focus-within:translate-y-2",
+    fanned: "motion-safe:group-hover:-rotate-[10deg] motion-safe:group-hover:-translate-x-16 motion-safe:group-hover:translate-y-2 motion-safe:group-focus-within:-rotate-[10deg] motion-safe:group-focus-within:-translate-x-16 motion-safe:group-focus-within:translate-y-2",
     tone: "soft",
     delay: "[animation-delay:260ms]",
     tape: "left-5 -rotate-[8deg]",
   },
   {
     rest: "rotate-[-1deg]",
-    fanned: "group-hover:rotate-[1deg] group-hover:translate-y-6 group-focus-within:rotate-[1deg] group-focus-within:translate-y-6",
+    fanned: "motion-safe:group-hover:rotate-[1deg] motion-safe:group-hover:translate-y-6 motion-safe:group-focus-within:rotate-[1deg] motion-safe:group-focus-within:translate-y-6",
     tone: "cobalt",
     delay: "[animation-delay:400ms]",
     tape: "left-1/2 -translate-x-1/2 -rotate-3",

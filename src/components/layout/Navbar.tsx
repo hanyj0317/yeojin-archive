@@ -15,16 +15,16 @@ export function Navbar() {
         aria-label="주요 메뉴"
         className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8"
       >
-        <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
+        <Link href="/" className="flex shrink-0 items-center gap-2 text-[0.9375rem] font-semibold tracking-tight whitespace-nowrap sm:gap-2.5 sm:text-base">
           <Image src="/images/brand/logo.png" alt="" width={24} height={24} priority />
           {site.name}
         </Link>
-        <ul className="flex items-center gap-1 text-small sm:gap-2">
+        <ul className="flex items-center text-[0.875rem] sm:gap-2 sm:text-small">
           {navItems.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="rounded-md px-2.5 py-1.5 text-muted transition-colors hover:text-cobalt"
+                className="rounded-md px-1.5 py-1.5 text-muted sm:px-2.5 transition-colors hover:text-cobalt"
               >
                 {item.label}
               </Link>

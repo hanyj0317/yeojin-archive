@@ -72,14 +72,14 @@ export default async function ProjectDetailPage({ params }: PageProps<"/projects
       <ProjectHeader project={project} />
 
       <div className="grid gap-12 border-t border-line py-14 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-4">
+        <div className="min-w-0 lg:col-span-4">
           <div className="lg:sticky lg:top-24">
             <ProjectInfoCard project={project} />
             <ProjectToc items={tocItems} />
           </div>
         </div>
 
-        <div className="flex flex-col gap-16 lg:col-span-8">
+        <div className="flex min-w-0 flex-col gap-16 lg:col-span-8">
           <FeatureSection project={project} />
           <ServiceOverviewSection project={project} />
           <ArchitectureSection project={project} />

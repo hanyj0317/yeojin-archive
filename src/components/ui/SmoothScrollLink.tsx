@@ -11,7 +11,7 @@ const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2
 /**
  * 같은 페이지의 섹션(#id)으로 부드럽게 미끄러지듯 이동하는 링크.
  * 브라우저 기본 smooth 스크롤은 먼 거리를 짧게 몰아서 이동해 끊겨 보이므로, 거리에 맞춰 시간을 늘린다.
- * 동작 줄이기 설정을 켠 사용자에게는 바로 이동한다.
+ * 동작 줄이기 설정을 켠 사용자에게는 바로 이동하고, 도착한 섹션을 페이드로 보여준다.
  */
 export function SmoothScrollLink({
   targetId,
@@ -33,8 +33,10 @@ export function SmoothScrollLink({
     const distance = end - start;
     history.pushState(null, "", `#${targetId}`);
 
+    // 동작 줄이기: 화면을 미끄러뜨리지 않고 바로 이동한 뒤, 도착한 섹션을 페이드로 보여준다
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       window.scrollTo({ top: end, behavior: "instant" });
+      target.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
       return;
     }
 
