@@ -18,6 +18,7 @@ export interface GalleryGroup {
  * - 이미지를 누르면 Lightbox로 크게 보고, 분류를 넘나들며 넘길 수 있다.
  * - 위쪽 흐름 막대가 화면 밖으로 나가 있고 갤러리를 보고 있는 동안에는
  *   오른쪽 가운데에 단계 메뉴가 떠서 현재 단계를 표시한다 (데스크톱).
+ *   모바일에서는 상단 메뉴 바로 아래에 가로 막대로 붙어, 옆으로 밀어 단계를 고른다.
  */
 export function ScreenshotGallery({ title, groups }: { title: string; groups: GalleryGroup[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -50,6 +51,7 @@ export function ScreenshotGallery({ title, groups }: { title: string; groups: Ga
   const [bodyInView, setBodyInView] = useState(false);
   const [endInView, setEndInView] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
+  const mobileBarRef = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
     if (!showFlow) return;
@@ -96,6 +98,16 @@ export function ScreenshotGallery({ title, groups }: { title: string; groups: Ga
   // 흐름 막대가 위로 사라진 뒤부터, 갤러리 끝에 닿기 전까지만 보여준다
   const showFloating = showFlow && bodyInView && !flowInView && !endInView;
 
+  // 모바일 막대: 현재 단계가 막대 안에서 보이도록 가로로 맞춘다
+  useEffect(() => {
+    const bar = mobileBarRef.current;
+    if (!bar || !showFloating) return;
+    const item = bar.children[activeStep] as HTMLElement | undefined;
+    if (!item) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bar.scrollTo({ left: item.offsetLeft - 20, behavior: reduce ? "instant" : "smooth" });
+  }, [activeStep, showFloating]);
+
   return (
     <>
       {showFlow && (
@@ -130,7 +142,7 @@ export function ScreenshotGallery({ title, groups }: { title: string; groups: Ga
               id={sectionId(g)}
               data-step={g}
               aria-labelledby={headingId}
-              className="scroll-mt-24"
+              className="scroll-mt-16 lg:scroll-mt-24"
             >
               <SectionHeader
                 headingId={headingId}
@@ -213,6 +225,40 @@ export function ScreenshotGallery({ title, groups }: { title: string; groups: Ga
                       {group.category}
                     </span>
                     <StepTape n={g + 1} active={isActive} size="small" />
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+      )}
+
+      {showFlow && (
+        <nav
+          aria-label="화면 흐름 바로가기"
+          inert={!showFloating}
+          className={`fixed inset-x-0 top-16 z-30 border-b border-line bg-paper/95 backdrop-blur transition-[opacity,translate] duration-300 lg:hidden ${
+            showFloating ? "opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
+          }`}
+        >
+          <ol ref={mobileBarRef} className="flex gap-1 overflow-x-auto px-5 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {visibleGroups.map((group, g) => {
+              const isActive = g === activeStep;
+              return (
+                <li key={group.category} className="shrink-0">
+                  <a
+                    href={`#${sectionId(g)}`}
+                    aria-current={isActive ? "step" : undefined}
+                    className={`group flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1.5 transition-colors ${
+                      isActive ? "bg-surface ring-1 ring-line" : "active:bg-surface"
+                    }`}
+                  >
+                    <StepTape n={g + 1} active={isActive} size="small" />
+                    <span
+                      className={`text-caption whitespace-nowrap ${isActive ? "font-semibold text-ink" : "text-muted"}`}
+                    >
+                      {group.category}
+                    </span>
                   </a>
                 </li>
               );

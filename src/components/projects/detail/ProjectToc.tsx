@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export interface TocItem {
   id: string;
@@ -10,9 +10,37 @@ export interface TocItem {
 /**
  * 상세 페이지 목차. 프로젝트 정보 카드 아래에서 함께 따라다니며,
  * 지금 보고 있는 섹션을 강조하고 누르면 해당 섹션으로 이동한다.
+ * 모바일에서는 목차 카드가 화면 위로 지나간 뒤 오른쪽 아래에 현재 섹션 버튼이 뜨고,
+ * 누르면 아래에서 목차가 올라온다.
  */
 export function ProjectToc({ items }: { items: TocItem[] }) {
   const [activeId, setActiveId] = useState(items[0]?.id);
+  const navRef = useRef<HTMLElement>(null);
+  const sheetRef = useRef<HTMLDialogElement>(null);
+  const [cardPassed, setCardPassed] = useState(false);
+
+  // 목차 카드가 화면 위로 완전히 지나갔는지 (모바일 버튼 표시 기준).
+  // 카드를 한 번에 건너뛰는 스크롤(링크 이동 등)도 잡도록 스크롤 위치로 판단한다.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setCardPassed(nav.getBoundingClientRect().bottom < 0);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   useEffect(() => {
     const sections = items
@@ -35,9 +63,13 @@ export function ProjectToc({ items }: { items: TocItem[] }) {
 
   if (items.length < 2) return null;
 
+  const activeLabel = items.find((item) => item.id === activeId)?.label ?? items[0].label;
+
   return (
-    // 프로젝트 정보 카드와 같은 인덱스 카드: 흰 종이, 노트 줄, 테이프. 기울기만 반대로.
+    <>
+      {/* 프로젝트 정보 카드와 같은 인덱스 카드: 흰 종이, 노트 줄, 테이프. 기울기만 반대로. */}
     <nav
+      ref={navRef}
       aria-labelledby="project-toc-title"
       className="relative mt-8 rotate-[0.6deg] rounded-xl bg-surface p-5 shadow-[0_1px_0_rgb(14_26_51/0.04),0_10px_24px_-14px_rgb(20_54_158/0.35)] ring-1 ring-line/70"
     >
@@ -78,5 +110,67 @@ export function ProjectToc({ items }: { items: TocItem[] }) {
         })}
       </ol>
     </nav>
+
+      {/* 모바일: 현재 섹션 버튼 → 아래에서 올라오는 목차 */}
+      <button
+        type="button"
+        onClick={() => sheetRef.current?.showModal()}
+        aria-haspopup="dialog"
+        inert={!cardPassed}
+        className={`fixed right-4 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-30 flex max-w-[70vw] items-center gap-2 rounded-full bg-ink py-2.5 pr-4 pl-3.5 text-small font-medium text-white shadow-[0_8px_24px_-8px_rgb(14_26_51/0.55)] transition-[opacity,translate,scale] duration-300 active:scale-95 lg:hidden ${
+          cardPassed ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0"
+        }`}
+      >
+        <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+          <path d="M3 4h10M3 8h10M3 12h6" />
+        </svg>
+        <span className="sr-only">목차 열기, 현재 섹션:</span>
+        <span className="truncate">{activeLabel}</span>
+      </button>
+
+      <dialog
+        ref={sheetRef}
+        aria-labelledby="project-toc-sheet-title"
+        // 바깥(배경)을 누르면 닫는다
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+        className="mx-auto mt-auto mb-0 w-full max-w-none rounded-t-2xl bg-surface p-0 text-ink shadow-[0_-12px_32px_-12px_rgb(14_26_51/0.35)] backdrop:bg-ink/30 lg:hidden"
+      >
+        <div className="px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+          <span aria-hidden className="mx-auto mb-4 block h-1 w-10 rounded-full bg-line" />
+          <div className="flex items-center justify-between border-b-2 border-cobalt/30 pb-2">
+            <h2 id="project-toc-sheet-title" className="text-lead font-semibold tracking-tight">
+              목차
+            </h2>
+            <button
+              type="button"
+              onClick={() => sheetRef.current?.close()}
+              className="-mr-2 rounded-md px-2 py-1 text-small text-muted"
+            >
+              닫기
+            </button>
+          </div>
+          <ol className="mt-1 text-body">
+            {items.map((item) => {
+              const isActive = item.id === activeId;
+              return (
+                <li key={item.id} className="border-b border-line/70 last:border-b-0">
+                  <a
+                    href={`#${item.id}`}
+                    onClick={() => sheetRef.current?.close()}
+                    aria-current={isActive ? "location" : undefined}
+                    className={`flex items-center justify-between py-3 ${isActive ? "font-semibold text-ink" : "text-muted"}`}
+                  >
+                    {item.label}
+                    {isActive && <span aria-hidden className="size-2 rounded-full bg-cobalt" />}
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </dialog>
+    </>
   );
 }
