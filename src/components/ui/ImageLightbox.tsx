@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 export interface LightboxImage {
@@ -20,6 +20,8 @@ interface ImageLightboxProps {
 /**
  * 이미지 확대 보기. 브라우저 기본 <dialog>를 써서 Esc 닫기·포커스 가두기를 그대로 얻는다.
  * 좌우 방향키 또는 버튼으로 이전·다음 이미지를 본다. 배경을 누르면 닫힌다.
+ * 넘길 때 이전 이미지는 바로 숨기고, 새 이미지를 받는 동안 로딩 표시를 보여준다.
+ * 앞뒤 이미지는 미리 받아 두어 대부분 기다림 없이 넘어가게 한다.
  */
 export function ImageLightbox({ images, index, onIndexChange }: ImageLightboxProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -39,6 +41,13 @@ export function ImageLightbox({ images, index, onIndexChange }: ImageLightboxPro
   };
 
   const current = index !== null ? images[index] : null;
+  // 다 받아진 이미지 주소. 현재 이미지와 다르면 아직 받는 중이다.
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const isLoading = current !== null && current.src !== loadedSrc;
+  const neighbors =
+    index !== null && total > 1
+      ? [images[(index + 1) % total], images[(index - 1 + total) % total]].filter((image) => image.src !== current?.src)
+      : [];
 
   return (
     <dialog
@@ -63,7 +72,32 @@ export function ImageLightbox({ images, index, onIndexChange }: ImageLightboxPro
           }}
         >
           <div className="relative h-full max-h-[76dvh] w-full max-w-6xl">
-            <Image src={current.src} alt={current.alt} fill sizes="100vw" quality={90} className="object-contain" />
+            {/* key로 이미지마다 새로 그려, 다음 이미지를 받는 동안 이전 이미지가 남아 보이지 않게 한다 */}
+            <Image
+              key={current.src}
+              src={current.src}
+              alt={current.alt}
+              fill
+              sizes="100vw"
+              quality={90}
+              onLoad={() => setLoadedSrc(current.src)}
+              className={`object-contain transition-opacity duration-200 ${isLoading ? "opacity-0" : "opacity-100"}`}
+            />
+            {isLoading && (
+              <div role="status" className="absolute inset-0 grid place-items-center">
+                <span aria-hidden className="size-9 animate-spin rounded-full border-[3px] border-white/25 border-t-white" />
+                <span className="sr-only">이미지를 불러오는 중</span>
+              </div>
+            )}
+          </div>
+
+          {/* 앞뒤 이미지를 같은 크기 설정으로 미리 받아 둔다 (화면에는 보이지 않음) */}
+          <div aria-hidden className="pointer-events-none fixed top-0 left-0 h-px w-px overflow-hidden opacity-0">
+            {neighbors.map((image) => (
+              <div key={image.src} className="relative h-px w-px">
+                <Image src={image.src} alt="" fill sizes="100vw" quality={90} loading="eager" />
+              </div>
+            ))}
           </div>
 
           {current.caption && (
