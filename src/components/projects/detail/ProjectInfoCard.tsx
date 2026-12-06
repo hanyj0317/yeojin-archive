@@ -50,7 +50,7 @@ export function ProjectInfoCard({ project }: { project: Project }) {
       </h2>
 
       {/* 노트 줄: 28px마다 연한 파란 선 */}
-      <dl className="bg-[linear-gradient(to_bottom,transparent_27px,rgb(30_75_210/0.14)_27px)] bg-[size:100%_28px] text-small leading-7">
+      <dl className="bg-[linear-gradient(to_bottom,transparent_26px,rgb(30_75_210/0.14)_26px,rgb(30_75_210/0.14)_27px,transparent_27px)] bg-[size:100%_28px] text-small leading-7">
         {rows.map((row) => (
           <div key={row.label} className="grid grid-cols-[5.5rem_1fr] gap-3">
             <dt className="text-muted">{row.label}</dt>

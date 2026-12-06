@@ -27,7 +27,7 @@ const tones: ThumbnailTone[] = ["soft", "sky", "cobalt"];
 
 // 노트 줄: 28px마다 연한 파란 선. 텍스트 행은 모두 leading-7(28px)로 맞춘다.
 const ruled =
-  "bg-[linear-gradient(to_bottom,transparent_27px,rgb(30_75_210/0.14)_27px)] bg-[size:100%_28px]";
+  "bg-[linear-gradient(to_bottom,transparent_26px,rgb(30_75_210/0.14)_26px,rgb(30_75_210/0.14)_27px,transparent_27px)] bg-[size:100%_28px]";
 
 export function ProjectCard({ project, index = 0 }: { project: Project; index?: number }) {
   return (

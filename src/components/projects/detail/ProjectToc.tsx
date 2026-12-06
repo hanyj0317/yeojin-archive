@@ -19,7 +19,7 @@ export function ProjectToc({ items }: { items: TocItem[] }) {
   const sheetRef = useRef<HTMLDialogElement>(null);
   const [cardPassed, setCardPassed] = useState(false);
 
-  // 목차 카드가 화면 위로 완전히 지나갔는지 (모바일 버튼 표시 기준).
+  // 모바일 버튼 표시 기준: 목차 카드가 화면 위로 완전히 지나갔고, 아직 푸터에 닿지 않았을 때.
   // 카드를 한 번에 건너뛰는 스크롤(링크 이동 등)도 잡도록 스크롤 위치로 판단한다.
   useEffect(() => {
     const nav = navRef.current;
@@ -27,7 +27,9 @@ export function ProjectToc({ items }: { items: TocItem[] }) {
     let frame = 0;
     const update = () => {
       frame = 0;
-      setCardPassed(nav.getBoundingClientRect().bottom < 0);
+      // 페이지 하단(푸터)이 보이기 시작하면 숨겨 푸터 내용을 가리지 않는다
+      const footerTop = document.querySelector("body > footer, footer")?.getBoundingClientRect().top ?? Infinity;
+      setCardPassed(nav.getBoundingClientRect().bottom < 0 && footerTop > window.innerHeight);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -84,7 +86,7 @@ export function ProjectToc({ items }: { items: TocItem[] }) {
         목차
       </h2>
       {/* 노트 줄: 28px마다 연한 파란 선 */}
-      <ol className="bg-[linear-gradient(to_bottom,transparent_27px,rgb(30_75_210/0.14)_27px)] bg-[size:100%_28px] text-small leading-7">
+      <ol className="bg-[linear-gradient(to_bottom,transparent_26px,rgb(30_75_210/0.14)_26px,rgb(30_75_210/0.14)_27px,transparent_27px)] bg-[size:100%_28px] text-small leading-7">
         {items.map((item) => {
           const isActive = item.id === activeId;
           return (
@@ -137,7 +139,12 @@ export function ProjectToc({ items }: { items: TocItem[] }) {
         }}
         className="mx-auto mt-auto mb-0 w-full max-w-none rounded-t-2xl bg-surface p-0 text-ink shadow-[0_-12px_32px_-12px_rgb(14_26_51/0.35)] backdrop:bg-ink/30 lg:hidden"
       >
-        <div className="px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+        {/* 열릴 때 포커스를 시트 자체에 둔다. 첫 버튼(닫기)에 포커스 테두리가 뜨지 않게 한다. */}
+        <div
+          tabIndex={-1}
+          autoFocus
+          className="px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] outline-none"
+        >
           <span aria-hidden className="mx-auto mb-4 block h-1 w-10 rounded-full bg-line" />
           <div className="flex items-center justify-between border-b-2 border-cobalt/30 pb-2">
             <h2 id="project-toc-sheet-title" className="text-lead font-semibold tracking-tight">
