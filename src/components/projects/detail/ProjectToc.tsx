@@ -73,7 +73,7 @@ export function ProjectToc({ items }: { items: TocItem[] }) {
     <nav
       ref={navRef}
       aria-labelledby="project-toc-title"
-      className="relative mt-8 rotate-[0.6deg] rounded-xl bg-surface p-5 shadow-[0_1px_0_rgb(14_26_51/0.04),0_10px_24px_-14px_rgb(20_54_158/0.35)] ring-1 ring-line/70"
+      className="relative mt-8 rounded-xl bg-surface p-5 lg:rotate-[0.6deg] shadow-[0_1px_0_rgb(14_26_51/0.04),0_10px_24px_-14px_rgb(20_54_158/0.35)] ring-1 ring-line/70"
     >
       <span
         aria-hidden
@@ -86,7 +86,7 @@ export function ProjectToc({ items }: { items: TocItem[] }) {
         목차
       </h2>
       {/* 노트 줄: 28px마다 연한 파란 선 */}
-      <ol className="bg-[linear-gradient(to_bottom,transparent_26px,rgb(30_75_210/0.14)_26px,rgb(30_75_210/0.14)_27px,transparent_27px)] bg-[size:100%_28px] text-small leading-7">
+      <ol className="bg-[linear-gradient(to_bottom,transparent_26px,rgb(30_75_210/0.14)_26px,rgb(30_75_210/0.14)_27px,transparent_27px)] bg-[size:100%_28px] pb-1 text-small leading-7">
         {items.map((item) => {
           const isActive = item.id === activeId;
           return (

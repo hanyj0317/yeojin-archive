@@ -39,7 +39,7 @@ export function ProjectInfoCard({ project }: { project: Project }) {
   return (
     <aside
       aria-labelledby="project-info-title"
-      className="relative -rotate-[0.6deg] rounded-xl bg-surface p-5 shadow-[0_1px_0_rgb(14_26_51/0.04),0_10px_24px_-14px_rgb(20_54_158/0.35)] ring-1 ring-line/70"
+      className="relative rounded-xl bg-surface p-5 lg:-rotate-[0.6deg] shadow-[0_1px_0_rgb(14_26_51/0.04),0_10px_24px_-14px_rgb(20_54_158/0.35)] ring-1 ring-line/70"
     >
       <span
         aria-hidden
@@ -49,8 +49,8 @@ export function ProjectInfoCard({ project }: { project: Project }) {
         프로젝트 정보
       </h2>
 
-      {/* 노트 줄: 28px마다 연한 파란 선 */}
-      <dl className="bg-[linear-gradient(to_bottom,transparent_26px,rgb(30_75_210/0.14)_26px,rgb(30_75_210/0.14)_27px,transparent_27px)] bg-[size:100%_28px] text-small leading-7">
+      {/* 노트 줄: 28px마다 연한 파란 선. 마지막 선이 영역 끝에 걸려 잘리지 않도록 아래에 여유(pb-1)를 둔다. 아이폰 사파리는 기울어진 요소의 배경 선을 수평으로 맞춰 그려 제목 선과 어긋나므로, 카드 기울기는 데스크톱(lg)에서만 준다. */}
+      <dl className="bg-[linear-gradient(to_bottom,transparent_26px,rgb(30_75_210/0.14)_26px,rgb(30_75_210/0.14)_27px,transparent_27px)] bg-[size:100%_28px] pb-1 text-small leading-7">
         {rows.map((row) => (
           <div key={row.label} className="grid grid-cols-[5.5rem_1fr] gap-3">
             <dt className="text-muted">{row.label}</dt>
